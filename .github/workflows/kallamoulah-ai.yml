@@ -1,0 +1,54 @@
+name: KALLAMOULAH AI checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "KALLAMOULAH-AI/**"
+      - ".github/workflows/kallamoulah-ai.yml"
+  pull_request:
+    paths:
+      - "KALLAMOULAH-AI/**"
+      - ".github/workflows/kallamoulah-ai.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: KALLAMOULAH-AI
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Check Python indentation
+        run: python -m tabnanny src tests
+      - name: Compile
+        run: PYTHONPATH=src python -m compileall -q src tests
+      - name: Unit and API tests
+        run: PYTHONPATH=src python -m unittest discover -s tests -v
+      - name: Check patch whitespace
+        working-directory: .
+        run: git diff --check HEAD^ HEAD
+
+  codeql:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: python
+      - uses: github/codeql-action/analyze@v3
