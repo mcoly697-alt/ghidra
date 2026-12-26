@@ -1,0 +1,55 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "KALLAMOULAH AI API",
+    "version": "0.1.0",
+    "description": "Prototype API with an optional remote model provider."
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Service readiness",
+        "responses": {
+          "200": {
+            "description": "Service is running; this does not guarantee a model is configured."
+          }
+        }
+      }
+    },
+    "/v1/chat": {
+      "post": {
+        "summary": "Send one user message",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["message"],
+                "properties": {
+                  "message": { "type": "string", "maxLength": 12000 },
+                  "conversation_id": { "type": "string", "format": "uuid" }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Assistant response" },
+          "400": { "description": "Invalid request" },
+          "401": { "description": "Bearer token required" },
+          "413": { "description": "Request too large" },
+          "502": { "description": "Invalid provider response" },
+          "503": { "description": "Provider unavailable" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": { "type": "http", "scheme": "bearer" }
+    }
+  }
+}
